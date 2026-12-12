@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gemini 한-베 고속 음성 통역기</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1a73e8" />
   <style>
     :root {
       --bg: #f6f8fb;
@@ -97,7 +101,6 @@
       color: var(--text);
       background: #fff;
     }
-    /* 원문 입력창 */
     textarea {
       min-height: 165px;
       resize: vertical;
@@ -129,7 +132,6 @@
       cursor: pointer;
     }
 
-    /* 번역 결과 헤더: 제목 바로 옆에 읽기 속도 & 번역 듣기 배치 */
     .result-header {
       display: flex;
       align-items: center;
@@ -172,7 +174,6 @@
       white-space: nowrap;
     }
 
-    /* 번역 결과 창 */
     .result-box {
       background: #f9fafb;
       border: 1px solid #d1d5db;
@@ -189,7 +190,6 @@
     .status { font-size: 0.85rem; color: #1a73e8; margin-left: auto; font-weight: 600; }
     .interim-text { color: #9ca3af; font-style: italic; font-size: 0.82rem; margin-top: 4px; min-height: 16px; }
 
-    /* 하단 타이틀/설명 영역 */
     .footer-info {
       text-align: center;
       padding: 10px 8px 4px;
@@ -279,7 +279,7 @@
       </div>
     </div>
 
-    <!-- 4. 기존 상단 제목/설명 영역을 맨 아래로 이동 -->
+    <!-- 4. 하단 타이틀/설명 영역 -->
     <div class="footer-info">
       <p class="footer-title">⚡ Gemini 한-베 고속 음성 통역기</p>
       <p class="footer-subtitle">말하거나 입력하면 빠르게 번역하고 바로 음성(TTS)으로 읽어줍니다.</p>
