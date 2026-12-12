@@ -1,0 +1,22 @@
+{
+  "name": "Gemini 한-베 고속 음성 통역기",
+  "short_name": "한베통역기",
+  "start_url": "/KOVI/",
+  "display": "standalone",
+  "background_color": "#f6f8fb",
+  "theme_color": "#1a73e8",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
