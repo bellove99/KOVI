@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gemini 한-베 음성 통역기 (STT + TTS)</title>
+  <title>Gemini 한-베 고속 음성 통역기</title>
   <style>
     :root {
       --bg: #f6f8fb;
@@ -51,7 +51,7 @@
       color: var(--text);
       background: #fff;
     }
-    textarea { min-height: 105px; resize: vertical; line-height: 1.5; }
+    textarea { min-height: 95px; resize: vertical; line-height: 1.5; }
     button {
       border: none;
       border-radius: 10px;
@@ -81,20 +81,10 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px;
-      min-height: 85px;
+      min-height: 80px;
       white-space: pre-wrap;
       line-height: 1.6;
-      font-size: 1.05rem;
-    }
-    .meta-box {
-      margin-top: 10px;
-      font-size: 0.88rem;
-      color: #374151;
-      background: #f3f4f6;
-      padding: 10px 12px;
-      border-radius: 8px;
-      display: none;
-      white-space: pre-line;
+      font-size: 1.08rem;
     }
     .status { font-size: 0.88rem; color: #1a73e8; margin-left: auto; font-weight: 600; }
     .interim-text { color: #9ca3af; font-style: italic; font-size: 0.85rem; margin-top: 4px; min-height: 18px; }
@@ -102,8 +92,8 @@
 </head>
 <body>
   <div class="container">
-    <h1>🎙️ Gemini 한-베 음성 통역기 (STT + TTS)</h1>
-    <p class="subtitle">마이크로 말하면 자동으로 텍스트 변환 → Gemini 번역 → 원어민 음성(TTS)으로 읽어줍니다.</p>
+    <h1>⚡ Gemini 한-베 고속 음성 통역기</h1>
+    <p class="subtitle">부가 설명을 줄여 빠르게 번역하고 바로 음성(TTS)으로 읽어줍니다.</p>
 
     <div class="card">
       <div class="row" style="gap: 12px;">
@@ -114,7 +104,7 @@
         <div style="flex: 1; min-width: 180px;">
           <label for="modelSelect">모델 선택</label>
           <select id="modelSelect">
-            <option value="gemini-3.8-flash-lite" selected>gemini-3.8-flash-lite (기본 추천)</option>
+            <option value="gemini-3.8-flash-lite" selected>gemini-3.8-flash-lite (최고속)</option>
             <option value="gemini-3.8-flash">gemini-3.8-flash</option>
           </select>
         </div>
@@ -138,19 +128,19 @@
       </div>
 
       <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
-        <label for="sourceText" style="margin: 0;">원문 (직접 입력 또는 마이크 음성 인식)</label>
+        <label for="sourceText" style="margin: 0;">원문</label>
         <label class="checkbox-label">
           <input type="checkbox" id="autoPipeline" checked />
           음성 인식 후 자동 번역 & 바로 듣기
         </label>
       </div>
 
-      <textarea id="sourceText" placeholder="마이크 버튼을 눌러 말하거나 텍스트를 입력하세요.">이것을 번역해 주세요</textarea>
+      <textarea id="sourceText" placeholder="마이크 버튼을 눌러 말하거나 텍스트를 입력하세요.">오늘 저녁 뭐 먹을까요?</textarea>
       <div id="interimDisplay" class="interim-text"></div>
 
       <div class="row" style="margin-top: 10px;">
         <button class="btn-mic" id="micBtn" type="button">🎙️ 말하기 시작</button>
-        <button class="btn-primary" id="translateBtn" type="button">번역하기</button>
+        <button class="btn-primary" id="translateBtn" type="button">⚡ 빠른 번역</button>
         <button class="btn-secondary" id="speakSourceBtn" type="button">🔊 원문 듣기</button>
         <button class="btn-ghost" id="stopAllBtn" type="button">⏹ 전체 정지</button>
         <span class="status" id="statusText">준비 완료</span>
@@ -162,13 +152,11 @@
         <label for="translatedText" style="margin: 0;">번역 결과</label>
         <div class="row">
           <label for="rateRange" style="margin: 0; font-weight: 500;">읽기 속도:</label>
-          <input type="range" id="rateRange" min="0.6" max="1.3" step="0.05" value="0.9" style="width: 85px;" />
+          <input type="range" id="rateRange" min="0.6" max="1.35" step="0.05" value="1.0" style="width: 85px;" />
           <button class="btn-secondary" id="speakResultBtn" type="button">🔊 번역 듣기</button>
         </div>
       </div>
-
       <div id="translatedText" class="result-box">여기에 번역 결과가 표시됩니다.</div>
-      <div id="extraInfo" class="meta-box"></div>
     </div>
   </div>
 
@@ -181,7 +169,6 @@
       const sourceText = document.getElementById('sourceText');
       const interimDisplay = document.getElementById('interimDisplay');
       const translatedText = document.getElementById('translatedText');
-      const extraInfo = document.getElementById('extraInfo');
       const statusText = document.getElementById('statusText');
       const rateRange = document.getElementById('rateRange');
       const micBtn = document.getElementById('micBtn');
@@ -189,27 +176,20 @@
 
       const savedKey = localStorage.getItem('gemini_api_key');
       if (savedKey) apiKeyInput.value = savedKey;
-
       apiKeyInput.addEventListener('input', () => {
         localStorage.setItem('gemini_api_key', apiKeyInput.value.trim());
       });
 
       function speak(text, lang) {
-        if (!('speechSynthesis' in window)) {
-          statusText.textContent = '이 브라우저는 TTS를 지원하지 않습니다.';
-          return;
-        }
+        if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
         if (!text || !text.trim()) return;
-
         const utterance = new SpeechSynthesisUtterance(text.trim());
         utterance.lang = lang;
-        utterance.rate = parseFloat(rateRange.value) || 0.9;
-
+        utterance.rate = parseFloat(rateRange.value) || 1.0;
         const voices = window.speechSynthesis.getVoices();
         const matched = voices.find(v => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
         if (matched) utterance.voice = matched;
-
         utterance.onstart = () => { statusText.textContent = '🔊 음성 출력 중...'; };
         utterance.onend = () => { statusText.textContent = '완료'; };
         window.speechSynthesis.speak(utterance);
@@ -223,43 +203,33 @@
         recognition = new SpeechRecognition();
         recognition.continuous = false;
         recognition.interimResults = true;
-
         recognition.onstart = () => {
           isRecording = true;
           micBtn.classList.add('recording');
-          micBtn.textContent = '🛑 듣는 중... (누르면 중지)';
+          micBtn.textContent = '🛑 듣는 중...';
           statusText.textContent = '🎙️ 말씀하세요...';
           interimDisplay.textContent = '';
         };
-
         recognition.onresult = (event) => {
           let interimTranscript = '';
           let finalTranscript = '';
-
           for (let i = event.resultIndex; i < event.results.length; ++i) {
-            if (event.results[i].isFinal) {
-              finalTranscript += event.results[i][0].transcript;
-            } else {
-              interimTranscript += event.results[i][0].transcript;
-            }
+            if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript;
+            else interimTranscript += event.results[i][0].transcript;
           }
-
           if (interimTranscript) interimDisplay.textContent = '인식 중: ' + interimTranscript;
-
           if (finalTranscript) {
             interimDisplay.textContent = '';
             sourceText.value = finalTranscript.trim();
             if (autoPipeline.checked) runTranslation(true);
           }
         };
-
         recognition.onerror = (event) => {
           isRecording = false;
           micBtn.classList.remove('recording');
           micBtn.textContent = '🎙️ 말하기 시작';
           statusText.textContent = '음성 오류: ' + event.error;
         };
-
         recognition.onend = () => {
           isRecording = false;
           micBtn.classList.remove('recording');
@@ -268,21 +238,11 @@
       }
 
       micBtn.addEventListener('click', () => {
-        if (!recognition) {
-          alert('이 브라우저는 음성 인식을 지원하지 않습니다. Chrome을 사용해 주세요.');
-          return;
-        }
-        if (isRecording) {
-          recognition.stop();
-          return;
-        }
+        if (!recognition) return alert('Chrome 브라우저를 사용해 주세요.');
+        if (isRecording) return recognition.stop();
         window.speechSynthesis?.cancel();
         recognition.lang = directionSelect.value === 'ko-vi' ? 'ko-KR' : 'vi-VN';
-        try {
-          recognition.start();
-        } catch (e) {
-          statusText.textContent = '마이크 시작 실패: ' + e.message;
-        }
+        try { recognition.start(); } catch (e) { statusText.textContent = '마이크 오류: ' + e.message; }
       });
 
       async function runTranslation(autoSpeak = false) {
@@ -292,28 +252,16 @@
         const isKoToVi = directionSelect.value === 'ko-vi';
         const tone = toneSelect.value;
 
-        if (!apiKey) {
-          alert('상단에 Gemini API 키를 입력해 주세요.');
-          apiKeyInput.focus();
-          return;
-        }
-        if (!text) {
-          alert('번역할 문장을 입력해 주세요.');
-          return;
-        }
+        if (!apiKey) return alert('상단에 Gemini API 키를 입력해 주세요.');
+        if (!text) return alert('번역할 문장을 입력해 주세요.');
 
         localStorage.setItem('gemini_api_key', apiKey);
-        statusText.textContent = '⏳ Gemini 번역 중...';
-        translatedText.textContent = '번역 결과를 불러오는 중입니다...';
-        extraInfo.style.display = 'none';
+        const startTime = performance.now();
+        statusText.textContent = '⚡ 번역 중...';
 
         const prompt =
-          '당신은 한국어와 베트남어에 능통한 실시간 통역가입니다.\n' +
-          '번역 방향: ' + (isKoToVi ? '한국어 -> 베트남어' : '베트남어 -> 한국어') + '\n' +
-          '말투/톤: ' + tone + '\n\n' +
-          '반드시 아래 순수 JSON 형식으로만 응답하세요(마크다운 코드블록 없이):\n' +
-          '{"translation":"핵심 번역 문장","pronunciation":"베트남어 문장의 한글 발음 표기","nuance":"호칭이나 상황별 뉘앙스 팁 1줄"}\n\n' +
-          '원문:\n' + text;
+          (isKoToVi ? '한국어를 베트남어로' : '베트남어를 한국어로') +
+          ' (' + tone + ') 자연스럽게 번역하세요. 번역문만 출력하세요:\n' + text;
 
         try {
           const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
@@ -325,8 +273,8 @@
             body: JSON.stringify({
               contents: [{ role: 'user', parts: [{ text: prompt }] }],
               generationConfig: {
-                temperature: 0.3,
-                responseMimeType: 'application/json'
+                temperature: 0.2,
+                maxOutputTokens: 256
               }
             })
           });
@@ -334,25 +282,14 @@
           const data = await res.json();
           if (!res.ok) throw new Error(data.error?.message || ('HTTP ' + res.status));
 
-          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          const cleaned = rawText.replace(/```json|```/g, '').trim();
-          const parsed = JSON.parse(cleaned);
-          const finalTranslation = parsed.translation || cleaned;
-
-          translatedText.textContent = finalTranslation;
-
-          const notes = [];
-          if (parsed.pronunciation) notes.push('🗣️ 발음/읽기: ' + parsed.pronunciation);
-          if (parsed.nuance) notes.push('💡 뉘앙스: ' + parsed.nuance);
-          if (notes.length > 0) {
-            extraInfo.textContent = notes.join('\n');
-            extraInfo.style.display = 'block';
-          }
+          const result = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+          const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
+          translatedText.textContent = result;
 
           if (autoSpeak) {
-            speak(finalTranslation, isKoToVi ? 'vi-VN' : 'ko-KR');
+            speak(result, isKoToVi ? 'vi-VN' : 'ko-KR');
           } else {
-            statusText.textContent = '완료';
+            statusText.textContent = '완료 (' + elapsed + '초)';
           }
         } catch (err) {
           translatedText.textContent = '오류 발생: ' + err.message;
