@@ -166,4 +166,134 @@
       cursor: pointer;
     }
     #speakResultBtn {
-      padding:
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .result-box {
+      background: #f9fafb;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 220px;
+      width: 100%;
+      white-space: pre-wrap;
+      line-height: 1.65;
+      font-size: 1.32rem;
+      font-weight: 500;
+      color: #111827;
+    }
+    .status { font-size: 0.85rem; color: #1a73e8; margin-left: auto; font-weight: 600; }
+    .interim-text { color: #9ca3af; font-style: italic; font-size: 0.82rem; margin-top: 4px; min-height: 16px; }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .history-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+    .btn-clear-history {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 5px 9px;
+      font-size: 0.76rem;
+      border-radius: 7px;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .history-item {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+    .history-item:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .history-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .history-src {
+      font-size: 0.88rem;
+      color: #374151;
+      margin-bottom: 3px;
+    }
+    .history-dst {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #111827;
+    }
+    .history-empty {
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 14px 6px;
+    }
+
+    .footer-info {
+      text-align: center;
+      padding: 10px 8px 4px;
+      color: var(--muted);
+    }
+    .footer-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 4px;
+    }
+    .footer-subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="top-bar">
+        <select id="direction">
+          <option value="ko-vi">🇰🇷 한 → 🇻🇳 베</option>
+          <option value="vi-ko">🇻🇳 베 → 🇰🇷 한</option>
+        </select>
+        <select id="tone">
+          <option value="다정하고 친근한 가족/부부 대화체" selected>가족/부부 대화체</option>
+          <option value="자연스러운 일상 구어체">자연스러운 구어체</option>
+          <option value="정중하고 격식 있는 표현">격식 있는 존댓말</option>
+        </select>
+        <button class="btn-ghost" id="swapBtn" type="button">⇄ 전환</button>
+      </div>
+
+      <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
+        <label for="sourceText" style="margin: 0;">원문</label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="autoPipeline" checked />
+          음성 인식 후 자동 번역 & 바로 듣기
+        </label>
+      </div>
+
+      <textarea id="sourceText" placeholder="마이크 버튼을 눌러 말하거나 텍스트를 입력하세요.">오늘 저녁 뭐 먹을까요?</textarea>
+      <div id="interimDisplay" class="interim-text"></div>
+
+      <div class="action-bar">
+        <button class="btn-mic" id="micBtn" type="button">🎙️ 말하기</button>
