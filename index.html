@@ -222,6 +222,10 @@
       padding: 10px 12px;
       cursor: pointer;
     }
+    .history-item:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
     .history-meta {
       font-size: 0.74rem;
       color: #6b7280;
@@ -245,51 +249,20 @@
     }
     .settings-grid {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
     }
-    .settings-col-key { flex: 2; min-width: 210px; }
-    .settings-col-model { flex: 1; min-width: 170px; }
-    input[type="password"], input[type="text"], .settings-col-model select, #deviceSelect {
+    .settings-col-key { flex: 2; min-width: 220px; }
+    .settings-col-model { flex: 1; min-width: 180px; }
+    input[type="password"], .settings-col-model select {
       width: 100%;
       border: 1px solid #e5e7eb;
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
+      padding: 11px 12px;
+      font-size: 0.95rem;
       color: #1f2937;
       background: #fff;
-      margin-top: 5px;
-    }
-    .device-box {
-      border-top: 1px solid #e5e7eb;
-      padding-top: 10px;
-      margin-top: 8px;
-    }
-    .device-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: flex-end;
-    }
-    .device-slot-wrap { flex: 1; min-width: 120px; }
-    .device-name-wrap { flex: 1.5; min-width: 150px; }
-    .btn-save-device {
-      background: #1a73e8;
-      color: #fff;
-      border: none;
-      border-radius: 9px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .device-summary {
-      margin-top: 8px;
-      font-size: 0.78rem;
-      color: #6b7280;
-      line-height: 1.5;
+      margin-top: 6px;
     }
     .footer-info {
       text-align: center;
@@ -385,8 +358,8 @@
     <div class="card">
       <div class="settings-grid">
         <div class="settings-col-key">
-          <label for="apiKey">Gemini API Key (선택 기기 로컬 저장)</label>
-          <input type="password" id="apiKey" value="AQ.Ab8RN6L7RzV9ZpZ3y0QtMabd8cE_kp5345ECcLZ8kZFcXnBZ1A" placeholder="API 키 입력" />
+          <label for="apiKey">Gemini API Key (브라우저 로컬 저장)</label>
+          <input type="password" id="apiKey" placeholder="AIza..." />
         </div>
         <div class="settings-col-model">
           <label for="modelSelect">모델 선택</label>
@@ -396,26 +369,6 @@
             <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
           </select>
         </div>
-      </div>
-
-      <div class="device-box">
-        <div class="device-row">
-          <div class="device-slot-wrap">
-            <label for="deviceSelect">사용 기기 (최대 4대)</label>
-            <select id="deviceSelect">
-              <option value="0">기기 1</option>
-              <option value="1">기기 2</option>
-              <option value="2">기기 3</option>
-              <option value="3">기기 4</option>
-            </select>
-          </div>
-          <div class="device-name-wrap">
-            <label for="deviceNameInput">기기 이름 입력</label>
-            <input type="text" id="deviceNameInput" placeholder="예: 내 폰, 태블릿, 아내 폰" />
-          </div>
-          <button class="btn-save-device" id="saveDeviceBtn" type="button">기기 저장</button>
-        </div>
-        <div id="deviceSummary" class="device-summary"></div>
       </div>
     </div>
 
@@ -437,10 +390,6 @@
         showError((ev && ev.message) || '스크립트 오류');
       });
 
-      var DEFAULT_API_KEY = 'AQ.Ab8RN6L7RzV9ZpZ3y0QtMabd8cE_kp5345ECcLZ8kZFcXnBZ1A';
-      var DEVICE_STORAGE_KEY = 'kovi_devices_v1';
-      var ACTIVE_SLOT_KEY = 'kovi_active_device_slot';
-
       var apiKeyInput = document.getElementById('apiKey');
       var modelSelect = document.getElementById('modelSelect');
       var directionSelect = document.getElementById('direction');
@@ -454,112 +403,16 @@
       var autoPipeline = document.getElementById('autoPipeline');
       var historyList = document.getElementById('historyList');
       var clearHistoryBtn = document.getElementById('clearHistoryBtn');
-      var deviceSelect = document.getElementById('deviceSelect');
-      var deviceNameInput = document.getElementById('deviceNameInput');
-      var saveDeviceBtn = document.getElementById('saveDeviceBtn');
-      var deviceSummary = document.getElementById('deviceSummary');
 
       var historyItems = [];
 
-      function getDefaultDevices() {
-        return [
-          { name: '기기 1', apiKey: DEFAULT_API_KEY, model: 'gemini-3.5-flash-lite' },
-          { name: '기기 2', apiKey: DEFAULT_API_KEY, model: 'gemini-3.5-flash-lite' },
-          { name: '기기 3', apiKey: DEFAULT_API_KEY, model: 'gemini-3.5-flash-lite' },
-          { name: '기기 4', apiKey: DEFAULT_API_KEY, model: 'gemini-3.5-flash-lite' }
-        ];
-      }
-
-      var devices = getDefaultDevices();
-      var activeSlot = 0;
-
-      try {
-        var rawDevices = localStorage.getItem(DEVICE_STORAGE_KEY);
-        if (rawDevices) {
-          var parsed = JSON.parse(rawDevices);
-          if (Array.isArray(parsed) && parsed.length === 4) {
-            devices = parsed;
-          }
-        }
-        var savedSlot = parseInt(localStorage.getItem(ACTIVE_SLOT_KEY) || '0', 10);
-        if (!isNaN(savedSlot) && savedSlot >= 0 && savedSlot < 4) {
-          activeSlot = savedSlot;
-        }
-      } catch (e) {}
-
-      function saveDevicesState() {
-        try {
-          localStorage.setItem(DEVICE_STORAGE_KEY, JSON.stringify(devices));
-          localStorage.setItem(ACTIVE_SLOT_KEY, String(activeSlot));
-          var curKey = (apiKeyInput && apiKeyInput.value.trim()) || DEFAULT_API_KEY;
-          localStorage.setItem('gemini_api_key', curKey);
-        } catch (e) {}
-      }
-
-      function refreshDeviceUI() {
-        if (!deviceSelect) return;
-        for (var i = 0; i < 4; i++) {
-          var opt = deviceSelect.options[i];
-          var labelName = (devices[i] && devices[i].name) ? devices[i].name : ('기기 ' + (i + 1));
-          opt.textContent = (i + 1) + '. ' + labelName;
-        }
-        deviceSelect.value = String(activeSlot);
-        var currentDev = devices[activeSlot] || getDefaultDevices()[activeSlot];
-        if (deviceNameInput) deviceNameInput.value = currentDev.name || ('기기 ' + (activeSlot + 1));
-        if (apiKeyInput) apiKeyInput.value = currentDev.apiKey || DEFAULT_API_KEY;
-        if (modelSelect && currentDev.model) modelSelect.value = currentDev.model;
-
-        if (deviceSummary) {
-          var parts = [];
-          for (var j = 0; j < 4; j++) {
-            var n = (devices[j] && devices[j].name) ? devices[j].name : ('기기 ' + (j + 1));
-            parts.push((j + 1) + ':' + n + (j === activeSlot ? '(사용중)' : ''));
-          }
-          deviceSummary.textContent = '등록된 기기: ' + parts.join(' | ');
-        }
-      }
-
-      refreshDeviceUI();
-      saveDevicesState();
-
-      if (deviceSelect) {
-        deviceSelect.addEventListener('change', function () {
-          activeSlot = parseInt(deviceSelect.value, 10) || 0;
-          refreshDeviceUI();
-          saveDevicesState();
-        });
-      }
-
-      if (saveDeviceBtn) {
-        saveDeviceBtn.addEventListener('click', function () {
-          var typedName = (deviceNameInput && deviceNameInput.value.trim()) || ('기기 ' + (activeSlot + 1));
-          var typedKey = (apiKeyInput && apiKeyInput.value.trim()) || DEFAULT_API_KEY;
-          var chosenModel = (modelSelect && modelSelect.value) || 'gemini-3.5-flash-lite';
-          devices[activeSlot] = {
-            name: typedName,
-            apiKey: typedKey,
-            model: chosenModel
-          };
-          saveDevicesState();
-          refreshDeviceUI();
-          statusText.textContent = typedName + ' 저장됨';
-        });
-      }
-
       if (apiKeyInput) {
+        try {
+          var savedKey = localStorage.getItem('gemini_api_key');
+          if (savedKey) apiKeyInput.value = savedKey;
+        } catch (e) {}
         apiKeyInput.addEventListener('input', function () {
-          var val = apiKeyInput.value.trim() || DEFAULT_API_KEY;
-          if (!devices[activeSlot]) devices[activeSlot] = getDefaultDevices()[activeSlot];
-          devices[activeSlot].apiKey = val;
-          saveDevicesState();
-        });
-      }
-
-      if (modelSelect) {
-        modelSelect.addEventListener('change', function () {
-          if (!devices[activeSlot]) devices[activeSlot] = getDefaultDevices()[activeSlot];
-          devices[activeSlot].model = modelSelect.value;
-          saveDevicesState();
+          try { localStorage.setItem('gemini_api_key', apiKeyInput.value.trim()); } catch (e) {}
         });
       }
 
@@ -577,7 +430,7 @@
 
             var meta = document.createElement('div');
             meta.className = 'history-meta';
-            meta.textContent = item.dirLabel + ' · ' + item.time + (item.deviceName ? ' · ' + item.deviceName : '');
+            meta.textContent = item.dirLabel + ' · ' + item.time;
 
             var src = document.createElement('div');
             src.className = 'history-src';
@@ -607,8 +460,7 @@
         var now = new Date();
         var time = now.toTimeString().slice(0, 5);
         var dirLabel = dirValue === 'ko-vi' ? '🇰🇷→🇻🇳' : '🇻🇳→🇰🇷';
-        var devName = (devices[activeSlot] && devices[activeSlot].name) || ('기기 ' + (activeSlot + 1));
-        historyItems.unshift({ src: src, dst: dst, dirValue: dirValue, dirLabel: dirLabel, time: time, deviceName: devName });
+        historyItems.unshift({ src: src, dst: dst, dirValue: dirValue, dirLabel: dirLabel, time: time });
         if (historyItems.length > 30) historyItems.pop();
         renderHistory();
       }
@@ -700,7 +552,7 @@
       }
 
       function runTranslation(autoSpeak) {
-        var apiKey = (apiKeyInput && apiKeyInput.value.trim()) || DEFAULT_API_KEY;
+        var apiKey = apiKeyInput ? apiKeyInput.value.trim() : '';
         var text = sourceText.value.trim();
         var model = modelSelect.value;
         var dirValue = directionSelect.value;
@@ -713,7 +565,7 @@
         }
         if (!text) return alert('번역할 문장을 입력해 주세요.');
 
-        saveDevicesState();
+        try { localStorage.setItem('gemini_api_key', apiKey); } catch (e) {}
         var startTime = performance.now();
         statusText.textContent = '⚡ 번역 중';
 
